@@ -1,0 +1,19 @@
+# Core agents and workflow
+crewai
+
+# Langchain + tools
+langchain
+langchain-community
+langchain-groq  
+
+# ML / Deep Learning
+tensorflow
+keras
+numpy
+pandas
+matplotlib
+opencv-python
+pillow
+
+# Web / Dashboard
+streamlit

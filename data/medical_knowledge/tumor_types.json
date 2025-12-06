@@ -1,0 +1,270 @@
+{
+  "brain_tumors": {
+    "primary_tumors": [
+      {
+        "id": "gliome",
+        "name": "Gliome",
+        "category": "Tumeur gliale",
+        "description": "Tumeur primaire du cerveau originaire des cellules gliales qui soutiennent les neurones",
+        "subtypes": [
+          {
+            "name": "Glioblastome",
+            "grade": "IV",
+            "aggressiveness": "Très élevée",
+            "prevalence": "45-50% des gliomes",
+            "survival_rate_5y": "5-10%",
+            "median_survival": "15 mois",
+            "characteristics": [
+              "Croissance rapide",
+              "Hautement invasif",
+              "Résistance aux traitements",
+              "Néovascularisation importante"
+            ],
+            "symptoms": [
+              "Céphalées persistantes",
+              "Crises d'épilepsie",
+              "Déficits neurologiques focaux",
+              "Changements cognitifs"
+            ]
+          },
+          {
+            "name": "Astrocytome anaplasique",
+            "grade": "III",
+            "aggressiveness": "Élevée",
+            "prevalence": "10-15% des gliomes",
+            "survival_rate_5y": "30-50%",
+            "median_survival": "2-3 ans",
+            "characteristics": [
+              "Croissance modérée à rapide",
+              "Cellules anormales",
+              "Mitoses fréquentes"
+            ]
+          },
+          {
+            "name": "Astrocytome de bas grade",
+            "grade": "II",
+            "aggressiveness": "Faible à modérée",
+            "prevalence": "10-15% des gliomes",
+            "survival_rate_5y": "50-70%",
+            "median_survival": "5-10 ans",
+            "characteristics": [
+              "Croissance lente",
+              "Infiltration diffuse",
+              "Potentiel de transformation maligne"
+            ]
+          },
+          {
+            "name": "Oligodendrogliome",
+            "grade": "II-III",
+            "aggressiveness": "Faible à modérée",
+            "prevalence": "5-10% des gliomes",
+            "survival_rate_5y": "60-80%",
+            "median_survival": "10-15 ans",
+            "characteristics": [
+              "Meilleur pronostic que les astrocytomes",
+              "Sensibilité à la chimiothérapie",
+              "Mutation 1p/19q (bon pronostic)"
+            ]
+          }
+        ],
+        "risk_factors": [
+          "Exposition aux radiations ionisantes",
+          "Antécédents familiaux rares",
+          "Syndromes génétiques (neurofibromatose, Li-Fraumeni)"
+        ],
+        "diagnostic_markers": [
+          "IDH1/IDH2 mutation",
+          "MGMT promoter methylation",
+          "1p/19q codeletion",
+          "EGFR amplification",
+          "TP53 mutation"
+        ]
+      },
+      {
+        "id": "meningiome",
+        "name": "Méningiome",
+        "category": "Tumeur des méninges",
+        "description": "Tumeur bénigne la plus fréquente, originaire des méninges",
+        "subtypes": [
+          {
+            "name": "Méningiome de grade I",
+            "grade": "I",
+            "aggressiveness": "Bénin",
+            "prevalence": "80-85% des méningiomes",
+            "survival_rate_5y": ">95%",
+            "characteristics": [
+              "Croissance très lente",
+              "Généralement non invasif",
+              "Excellent pronostic après résection"
+            ]
+          },
+          {
+            "name": "Méningiome atypique",
+            "grade": "II",
+            "aggressiveness": "Intermédiaire",
+            "prevalence": "15-20% des méningiomes",
+            "survival_rate_5y": "70-80%",
+            "characteristics": [
+              "Risque de récidive accru",
+              "Croissance plus rapide",
+              "Invasion osseuse possible"
+            ]
+          },
+          {
+            "name": "Méningiome anaplasique",
+            "grade": "III",
+            "aggressiveness": "Maligne",
+            "prevalence": "1-3% des méningiomes",
+            "survival_rate_5y": "30-50%",
+            "characteristics": [
+              "Croissance rapide",
+              "Invasion locale",
+              "Métastases rares mais possibles"
+            ]
+          }
+        ],
+        "typical_locations": [
+          "Convexité cérébrale",
+          "Base du crâne",
+          "Gouttière olfactive",
+          "Faux du cerveau",
+          "Tente du cervelet"
+        ],
+        "symptoms": [
+          "Céphalées",
+          "Crises d'épilepsie",
+          "Déficits neurologiques selon localisation",
+          "Troubles visuels si compression du nerf optique"
+        ]
+      },
+      {
+        "id": "adenome_hypophysaire",
+        "name": "Adénome hypophysaire",
+        "category": "Tumeur endocrinienne",
+        "description": "Tumeur bénigne de l'hypophyse",
+        "prevalence": "10-15% des tumeurs intracrâniennes",
+        "types": [
+          {
+            "name": "Prolactinome",
+            "percentage": "40%",
+            "hormone": "Prolactine",
+            "symptoms": [
+              "Aménorrhée",
+              "Galactorrhée",
+              "Infertilité",
+              "Dysfonction érectile"
+            ]
+          },
+          {
+            "name": "Adénome somatotrope",
+            "percentage": "20%",
+            "hormone": "Hormone de croissance",
+            "symptoms": [
+              "Acromégalie",
+              "Gigantisme (enfants)",
+              "Arthropathies",
+              "Complications cardiovasculaires"
+            ]
+          },
+          {
+            "name": "Adénome corticotrope",
+            "percentage": "10%",
+            "hormone": "ACTH",
+            "symptoms": [
+              "Syndrome de Cushing",
+              "Prise de poids",
+              "Hypertension",
+              "Ostéoporose"
+            ]
+          },
+          {
+            "name": "Adénome non fonctionnel",
+            "percentage": "30%",
+            "hormone": "Aucune",
+            "symptoms": [
+              "Céphalées",
+              "Troubles visuels",
+              "Hypopituitarisme"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "medulloblastome",
+        "name": "Médulloblastome",
+        "category": "Tumeur embryonnaire",
+        "description": "Tumeur maligne du cervelet, principalement chez l'enfant",
+        "age_group": "Principalement pédiatrique",
+        "prevalence": "20% des tumeurs cérébrales pédiatriques",
+        "survival_rate_5y": "70-80% (enfants), 50-60% (adultes)",
+        "characteristics": [
+          "Croissance rapide",
+          "Risque de dissémination méningée",
+          "Origine dans le cervelet",
+          "Hydrocéphalie fréquente"
+        ]
+      }
+    ],
+    "metastatic_tumors": [
+      {
+        "name": "Métastases cérébrales",
+        "description": "Tumeurs secondaires provenant d'un cancer primaire ailleurs",
+        "prevalence": "Plus fréquentes que les tumeurs primaires",
+        "primary_origins": [
+          {
+            "origin": "Poumon",
+            "percentage": "40-50%"
+          },
+          {
+            "origin": "Sein",
+            "percentage": "15-20%"
+          },
+          {
+            "origin": "Mélanome",
+            "percentage": "10%"
+          },
+          {
+            "origin": "Côlon",
+            "percentage": "5%"
+          },
+          {
+            "origin": "Rein",
+            "percentage": "5%"
+          }
+        ],
+        "characteristics": [
+          "Multiples lésions fréquentes",
+          "Œdème péritumoral important",
+          "Localisation à la jonction substance grise-blanche",
+          "Progression rapide"
+        ]
+      }
+    ],
+    "classification_systems": {
+      "WHO_grading": {
+        "Grade I": "Bénigne, croissance lente, bon pronostic",
+        "Grade II": "Atypique, risque de récidive",
+        "Grade III": "Anaplasique, maligne",
+        "Grade IV": "Hautement maligne, croissance rapide"
+      },
+      "molecular_classification": {
+        "IDH_mutant": "Meilleur pronostic, plus jeune",
+        "IDH_wildtype": "Pronostic plus réservé",
+        "MGMT_methylated": "Meilleure réponse à chimiothérapie",
+        "1p19q_codeleted": "Oligodendrogliome, bon pronostic"
+      }
+    }
+  },
+  "general_statistics": {
+    "incidence": "Environ 7-8 cas pour 100,000 personnes par an",
+    "prevalence_by_age": {
+      "0-14 ans": "Deuxième cancer le plus fréquent",
+      "15-39 ans": "Tumeurs primaires courantes",
+      "40+ ans": "Augmentation avec l'âge, métastases plus fréquentes"
+    },
+    "gender_distribution": {
+      "male": "Légèrement plus fréquent (ratio 1.2:1)",
+      "female": "Méningiomes plus fréquents chez les femmes"
+    }
+  }
+}

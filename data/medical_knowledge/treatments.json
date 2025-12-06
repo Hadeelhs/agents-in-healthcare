@@ -1,0 +1,239 @@
+{
+  "treatment_protocols": {
+    "glioblastoma": {
+      "tumor_type": "Glioblastome (Grade IV)",
+      "standard_of_care": "Protocole Stupp",
+      "phases": [
+        {
+          "phase": "Chirurgie",
+          "description": "Résection maximale sécuritaire",
+          "goals": [
+            "Réduction de la masse tumorale",
+            "Décompression",
+            "Obtention de tissu pour diagnostic"
+          ],
+          "techniques": [
+            "Craniotomie éveillée (zones éloquentes)",
+            "Neuronavigation",
+            "Fluorescence à la 5-ALA",
+            "IRM peropératoire"
+          ],
+          "considerations": [
+            "Préservation des zones fonctionnelles",
+            "Balance bénéfice/risque neurologique",
+            "Résection >95% améliore survie"
+          ]
+        },
+        {
+          "phase": "Radiothérapie adjuvante",
+          "description": "Radiothérapie conformationnelle 3D",
+          "protocol": {
+            "dose_totale": "60 Gy",
+            "fractionation": "2 Gy par fraction",
+            "duration": "6 semaines (30 fractions)",
+            "target_volume": "Cavité + marge 2-3 cm"
+          },
+          "timing": "Débuter 3-6 semaines post-chirurgie",
+          "concurrent_chemo": "Témozolomide 75 mg/m² quotidien"
+        },
+        {
+          "phase": "Chimiothérapie",
+          "description": "Témozolomide (Temodal®)",
+          "phases": {
+            "concomitant": {
+              "dose": "75 mg/m²/jour",
+              "duration": "42 jours (pendant radiothérapie)"
+            },
+            "adjuvant": {
+              "dose": "150-200 mg/m²/jour",
+              "schedule": "Jours 1-5 tous les 28 jours",
+              "cycles": "6 cycles minimum (jusqu'à 12)"
+            }
+          },
+          "efficacy_factor": "MGMT methylation (meilleure réponse)",
+          "side_effects": [
+            "Nausées/vomissements",
+            "Fatigue",
+            "Myélosuppression",
+            "Lymphopénie"
+          ]
+        }
+      ],
+      "additional_treatments": [
+        {
+          "name": "Champs électriques tumoraux (Optune®)",
+          "description": "Dispositif portable appliquant champs électriques",
+          "indication": "Glioblastome nouvellement diagnostiqué",
+          "efficacy": "Amélioration survie de 3-5 mois",
+          "duration": "Minimum 18h/jour"
+        },
+        {
+          "name": "Bevacizumab (Avastin®)",
+          "description": "Anti-VEGF",
+          "indication": "Glioblastome récidivant",
+          "efficacy": "Amélioration symptômes, durée limitée"
+        }
+      ],
+      "follow_up": {
+        "imaging": "IRM tous les 2-3 mois première année",
+        "monitoring": [
+          "Évaluation neurologique",
+          "Surveillance effets secondaires",
+          "Qualité de vie",
+          "NFS régulière"
+        ]
+      }
+    },
+    "meningioma": {
+      "tumor_type": "Méningiome",
+      "treatment_by_grade": [
+        {
+          "grade": "Grade I (Bénin)",
+          "primary_treatment": "Observation ou chirurgie",
+          "indications_surgery": [
+            "Symptômes neurologiques",
+            "Croissance documentée",
+            "Compression structures vitales",
+            "Jeune âge patient"
+          ],
+          "surgery_goal": "Résection complète (Simpson Grade I-II)",
+          "post_op": "Surveillance IRM annuelle",
+          "radiotherapy": "Rarement nécessaire si résection complète"
+        },
+        {
+          "grade": "Grade II (Atypique)",
+          "primary_treatment": "Chirurgie + radiothérapie adjuvante",
+          "surgery": "Résection maximale",
+          "radiotherapy": {
+            "indication": "Résection subtotale ou récidive",
+            "dose": "54-60 Gy",
+            "technique": "Radiothérapie stéréotaxique ou conformationnelle"
+          },
+          "follow_up": "IRM tous les 6 mois"
+        },
+        {
+          "grade": "Grade III (Anaplasique)",
+          "primary_treatment": "Chirurgie + radiothérapie systématique",
+          "chemotherapy": "Considérer en cas de progression",
+          "prognosis": "Pronostic réservé, surveillance rapprochée"
+        }
+      ],
+      "radiotherapy_alternatives": [
+        {
+          "technique": "Radiochirurgie stéréotaxique (Gamma Knife, CyberKnife)",
+          "indications": [
+            "Tumeurs <3 cm",
+            "Localisations difficiles chirurgicalement",
+            "Comorbidités empêchant chirurgie"
+          ],
+          "control_rate": "90-95% à 5 ans"
+        }
+      ]
+    },
+    "low_grade_glioma": {
+      "tumor_type": "Gliome de bas grade (Grade II)",
+      "approach": "Traitement individualisé",
+      "factors_decision": [
+        "Âge patient",
+        "Statut fonctionnel",
+        "Taille et localisation tumeur",
+        "Statut moléculaire (IDH, 1p/19q)"
+      ],
+      "options": [
+        {
+          "option": "Observation active",
+          "indication": "Asymptomatique, petite taille",
+          "monitoring": "IRM régulière (3-6 mois)"
+        },
+        {
+          "option": "Chirurgie",
+          "indication": "Symptômes, croissance, accessible",
+          "goal": "Résection maximale sécuritaire"
+        },
+        {
+          "option": "Radiothérapie",
+          "indication": "Post-chirurgie si facteurs risque",
+          "dose": "50.4-54 Gy",
+          "timing": "Immédiat vs différé (débat)"
+        },
+        {
+          "option": "Chimiothérapie",
+          "indication": "Alternative radiothérapie ou combinée",
+          "protocols": [
+            "PCV (Procarbazine + CCNU + Vincristine)",
+            "Témozolomide"
+          ],
+          "efficacy": "Meilleure si 1p/19q codeletion"
+        }
+      ]
+    },
+    "supportive_care": {
+      "description": "Soins de support essentiels",
+      "medications": [
+        {
+          "category": "Anti-épileptiques",
+          "indications": "Crises ou prévention post-chirurgie",
+          "examples": [
+            "Lévétiracétam (Keppra®)",
+            "Lacosamide",
+            "Valproate"
+          ],
+          "note": "Phénytoïne évitée (interactions médicamenteuses)"
+        },
+        {
+          "category": "Corticostéroïdes",
+          "indications": "Œdème péritumoral, hypertension intracrânienne",
+          "medication": "Dexaméthasone",
+          "doses": "Variable selon symptômes (4-16 mg/jour)",
+          "side_effects": [
+            "Hyperglycémie",
+            "Troubles psychiatriques",
+            "Myopathie",
+            "Immunosuppression"
+          ],
+          "management": "Réduction progressive après traitement"
+        },
+        {
+          "category": "Anticoagulants",
+          "indications": "Prévention thrombose veineuse",
+          "note": "Patients à haut risque thrombo-embolique"
+        }
+      ],
+      "rehabilitation": [
+        "Physiothérapie",
+        "Ergothérapie",
+        "Orthophonie",
+        "Soutien psychologique",
+        "Neuropsychologie"
+      ]
+    }
+  },
+  "clinical_trials": {
+    "immunotherapy": {
+      "approaches": [
+        "Inhibiteurs checkpoints (anti-PD1, anti-PDL1)",
+        "Vaccins tumoraux",
+        "CAR-T cells",
+        "Virus oncolytiques"
+      ],
+      "status": "Essais cliniques en cours",
+      "challenges": [
+        "Barrière hémato-encéphalique",
+        "Immunosuppression locale",
+        "Hétérogénéité tumorale"
+      ]
+    },
+    "targeted_therapy": {
+      "targets": [
+        "EGFR",
+        "VEGF/VEGFR",
+        "BRAF V600E (astrocytomes pédiatriques)",
+        "IDH mutant"
+      ],
+      "examples": [
+        "Ivosidenib (inhibiteur IDH1)",
+        "BRAF inhibitors (dabrafenib) + MEK inhibitors"
+      ]
+    }
+  }
+}

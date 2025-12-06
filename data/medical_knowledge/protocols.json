@@ -1,0 +1,605 @@
+{
+  "diagnostic_protocols": {
+    "imaging_guidelines": {
+      "first_line": {
+        "modality": "IRM cérébrale avec et sans gadolinium",
+        "sequences_required": [
+          "T1 sans contraste",
+          "T1 avec gadolinium",
+          "T2",
+          "T2 FLAIR",
+          "Diffusion (DWI/ADC)",
+          "T2* (gradient écho) - hémorragie"
+        ],
+        "additional_sequences": [
+          "Perfusion (DSC ou ASL)",
+          "Spectroscopie (MRS)",
+          "Tractographie (DTI)"
+        ],
+        "interpretation": {
+          "enhancement": "Rupture barrière hémato-encéphalique",
+          "T2_hyperintensity": "Œdème ou tumeur infiltrante",
+          "restricted_diffusion": "Cellularité élevée",
+          "perfusion_increase": "Néoangiogenèse (haut grade)"
+        }
+      },
+      "alternative_first_line": {
+        "modality": "Scanner cérébral avec contraste",
+        "indications": [
+          "Contre-indication IRM (pacemaker, claustrophobie sévère)",
+          "Urgence (hémorragie, trauma)",
+          "Non disponibilité IRM"
+        ],
+        "limitations": [
+          "Moins sensible pour tumeurs bas grade",
+          "Artefacts osseux base du crâne",
+          "Exposition radiations"
+        ]
+      },
+      "advanced_imaging": [
+        {
+          "technique": "TEP-scan",
+          "tracers": [
+            "FDG (métabolisme glucidique)",
+            "Méthionine (synthèse protéique)",
+            "DOPA (tumeurs neuroendocrines)",
+            "FET (acides aminés)"
+          ],
+          "indications": [
+            "Différenciation récidive vs radionécrose",
+            "Planification biopsie",
+            "Évaluation réponse thérapeutique"
+          ]
+        },
+        {
+          "technique": "Angiographie",
+          "indications": [
+            "Planification chirurgicale (tumeurs très vascularisées)",
+            "Émbolisation pré-opératoire",
+            "Malformations vasculaires associées"
+          ]
+        }
+      ]
+    },
+    "biopsy_protocols": {
+      "stereotactic_biopsy": {
+        "indications": [
+          "Localisation profonde ou éloquente",
+          "Lésions multiples",
+          "Diagnostic incertain",
+          "Patient non candidat chirurgie"
+        ],
+        "techniques": [
+          "Cadre stéréotaxique",
+          "Neuronavigation sans cadre",
+          "IRM peropératoire"
+        ],
+        "accuracy": "95-98%",
+        "complications": [
+          {
+            "complication": "Hémorragie",
+            "rate": "1-3%"
+          },
+          {
+            "complication": "Infection",
+            "rate": "<1%"
+          },
+          {
+            "complication": "Déficit neurologique",
+            "rate": "1-2%"
+          }
+        ]
+      },
+      "open_biopsy": {
+        "indication": "Combinée avec chirurgie décompressive",
+        "advantage": "Échantillon tissulaire plus large"
+      }
+    },
+    "molecular_diagnostics": {
+      "essential_markers": [
+        {
+          "marker": "IDH1/IDH2 mutation",
+          "significance": "Pronostic favorable, tumeurs grade II-III",
+          "detection": "Immunohistochimie, séquençage"
+        },
+        {
+          "marker": "MGMT promoter methylation",
+          "significance": "Prédictif réponse témozolomide",
+          "detection": "PCR méthylation-spécifique"
+        },
+        {
+          "marker": "1p/19q codeletion",
+          "significance": "Oligodendrogliome, chimiosensibilité",
+          "detection": "FISH, CGH array"
+        },
+        {
+          "marker": "EGFR amplification",
+          "significance": "Glioblastome, cible thérapeutique",
+          "detection": "FISH, IHC"
+        },
+        {
+          "marker": "TP53 mutation",
+          "significance": "Astrocytome, pronostic",
+          "detection": "Séquençage, IHC"
+        },
+        {
+          "marker": "BRAF V600E mutation",
+          "significance": "Tumeurs pédiatriques, cible thérapeutique",
+          "detection": "Séquençage, IHC"
+        },
+        {
+          "marker": "TERT promoter mutation",
+          "significance": "Pronostic défavorable",
+          "detection": "Séquençage"
+        },
+        {
+          "marker": "H3 K27M mutation",
+          "significance": "Gliome infiltrant du tronc (DIPG)",
+          "detection": "IHC, séquençage"
+        }
+      ],
+      "next_generation_sequencing": {
+        "advantages": [
+          "Analyse complète génomique",
+          "Identification cibles thérapeutiques",
+          "Stratification pronostique précise"
+        ],
+        "panels": [
+          "Panels ciblés (50-500 gènes)",
+          "Exome complet",
+          "Génome complet",
+          "Transcriptome (RNA-seq)"
+        ]
+      }
+    },
+    "neurological_assessment": {
+      "clinical_evaluation": [
+        {
+          "domain": "État mental",
+          "tests": [
+            "Orientation temporo-spatiale",
+            "Mémoire (court et long terme)",
+            "Attention et concentration",
+            "Fonctions exécutives"
+          ]
+        },
+        {
+          "domain": "Nerfs crâniens",
+          "assessment": "Examen des 12 nerfs crâniens"
+        },
+        {
+          "domain": "Motricité",
+          "assessment": [
+            "Force musculaire (échelle 0-5)",
+            "Tonus",
+            "Coordination",
+            "Démarche"
+          ]
+        },
+        {
+          "domain": "Sensibilité",
+          "types": [
+            "Tact",
+            "Douleur",
+            "Température",
+            "Proprioception",
+            "Vibration"
+          ]
+        },
+        {
+          "domain": "Réflexes",
+          "types": [
+            "Ostéotendineux",
+            "Cutanés",
+            "Pathologiques (Babinski)"
+          ]
+        }
+      ],
+      "performance_scales": [
+        {
+          "scale": "Karnofsky Performance Status (KPS)",
+          "range": "0-100",
+          "interpretation": {
+            "100-90": "Normal, pas de plainte",
+            "80-70": "Activités normales avec effort",
+            "60-50": "Nécessite assistance",
+            "40-30": "Handicapé, soins constants",
+            "20-10": "Très malade, hospitalisation",
+            "0": "Décès"
+          },
+          "prognostic_value": "Facteur pronostique majeur"
+        },
+        {
+          "scale": "ECOG Performance Status",
+          "range": "0-5",
+          "levels": {
+            "0": "Pleinement actif",
+            "1": "Restreint, travail léger possible",
+            "2": "Ambulatoire, incapable travailler",
+            "3": "Capacité limitée soins personnels",
+            "4": "Complètement handicapé",
+            "5": "Décès"
+          }
+        }
+      ]
+    },
+    "laboratory_tests": {
+      "baseline_blood_work": [
+        "Numération formule sanguine complète",
+        "Fonction rénale (créatinine, urée)",
+        "Fonction hépatique (transaminases, bilirubine)",
+        "Coagulation (TP, TCA, INR)",
+        "Électrolytes",
+        "Glucose"
+      ],
+      "specific_tests": [
+        {
+          "test": "Marqueurs tumoraux sériques",
+          "markers": [
+            "AFP (alpha-fœtoprotéine) - tumeurs germinales",
+            "β-HCG - tumeurs germinales",
+            "LDH - lymphomes"
+          ]
+        },
+        {
+          "test": "Tests endocriniens",
+          "indications": "Suspicion adénome hypophysaire",
+          "hormones": [
+            "Prolactine",
+            "GH, IGF-1",
+            "ACTH, cortisol",
+            "TSH, T3, T4",
+            "LH, FSH, testostérone/œstrogène"
+          ]
+        }
+      ]
+    }
+  },
+  "treatment_response_criteria": {
+    "RANO_criteria": {
+      "name": "Response Assessment in Neuro-Oncology",
+      "categories": [
+        {
+          "response": "Complete Response (CR)",
+          "definition": "Disparition complète enhancement",
+          "steroids": "Aucun",
+          "clinical_status": "Stable ou amélioré"
+        },
+        {
+          "response": "Partial Response (PR)",
+          "definition": "≥50% réduction produit diamètres",
+          "steroids": "Stable ou diminué",
+          "clinical_status": "Stable ou amélioré"
+        },
+        {
+          "response": "Stable Disease (SD)",
+          "definition": "Pas de CR, PR ou PD",
+          "note": "Inclut <50% diminution ou <25% augmentation"
+        },
+        {
+          "response": "Progressive Disease (PD)",
+          "definition": "≥25% augmentation ou nouvelle lésion",
+          "clinical_status": "Détérioration clinique"
+        }
+      ],
+      "special_considerations": {
+        "pseudoprogression": "Augmentation transitoire post-radiothérapie (3-6 mois)",
+        "pseudoresponse": "Diminution enhancement (anti-VEGF) sans effet anti-tumoral",
+        "radiation_necrosis": "Mimique récidive, PET ou biopsie nécessaire"
+      }
+    }
+  },
+  "follow_up_protocols": {
+    "post_treatment_surveillance": {
+      "high_grade_glioma": {
+        "year_1": "IRM tous les 2-3 mois",
+        "year_2": "IRM tous les 3-4 mois",
+        "beyond": "IRM tous les 4-6 mois",
+        "long_term": "Annuelle si stable >5 ans"
+      },
+      "low_grade_glioma": {
+        "post_surgery_stable": "IRM à 3 mois, puis tous les 6-12 mois",
+        "post_radiotherapy": "IRM tous les 3-6 mois premières années",
+        "long_term": "Annuelle indéfiniment (risque transformation)"
+      },
+      "meningioma": {
+        "post_resection_complete": "IRM à 3 mois, puis annuelle",
+        "post_resection_incomplete": "IRM tous les 6 mois",
+        "grade_II_III": "IRM tous les 3-6 mois (surveillance rapprochée)"
+      },
+      "pituitary_adenoma": {
+        "imaging": "IRM à 3 mois post-chirurgie, puis selon symptômes",
+        "hormonal": "Tests hormonaux réguliers (3-6 mois)",
+        "visual": "Examen ophtalmologique si compression antérieure"
+      }
+    },
+    "clinical_monitoring": {
+      "frequency": "À chaque visite de suivi",
+      "assessments": [
+        "Examen neurologique complet",
+        "Évaluation performance status (KPS/ECOG)",
+        "Revue des symptômes",
+        "Effets secondaires des traitements",
+        "Qualité de vie",
+        "Statut fonctionnel"
+      ]
+    },
+    "toxicity_monitoring": {
+      "radiotherapy": {
+        "acute": [
+          "Fatigue",
+          "Dermatite du scalp",
+          "Perte de cheveux",
+          "Œdème cérébral",
+          "Nausées"
+        ],
+        "late": [
+          "Radionécrose (6 mois - plusieurs années)",
+          "Troubles cognitifs",
+          "Leucoencéphalopathie",
+          "Troubles endocriniens",
+          "Cataracte",
+          "Risque tumeurs secondaires"
+        ],
+        "monitoring": "IRM régulière, évaluation neuropsychologique"
+      },
+      "chemotherapy_temozolomide": {
+        "hematologic": [
+          "NFS hebdomadaire pendant phase concomitante",
+          "NFS J1, J15, J22 pendant phase adjuvante",
+          "Surveillance lymphocytes (risque infections opportunistes)"
+        ],
+        "hepatic": "Bilan hépatique régulier",
+        "management": {
+          "thrombocytopenia": "Réduction dose si <100,000/µL",
+          "neutropenia": "Arrêt si <1,500/µL",
+          "pneumocystis_prophylaxis": "Considérer si lymphopénie <500/µL"
+        }
+      }
+    },
+    "quality_of_life_assessment": {
+      "tools": [
+        {
+          "name": "EORTC QLQ-C30",
+          "description": "Questionnaire qualité de vie cancer général",
+          "domains": [
+            "Fonction physique",
+            "Fonction émotionnelle",
+            "Fonction cognitive",
+            "Fonction sociale",
+            "Symptômes"
+          ]
+        },
+        {
+          "name": "EORTC QLQ-BN20",
+          "description": "Module spécifique tumeurs cérébrales",
+          "domains": [
+            "Crises épileptiques",
+            "Céphalées",
+            "Troubles moteurs",
+            "Troubles communication",
+            "Troubles visuels"
+          ]
+        },
+        {
+          "name": "FACT-Br",
+          "description": "Functional Assessment of Cancer Therapy - Brain",
+          "frequency": "Tous les 3-6 mois"
+        }
+      ]
+    },
+    "survivorship_care": {
+      "long_term_effects": [
+        {
+          "effect": "Troubles cognitifs",
+          "management": [
+            "Évaluation neuropsychologique",
+            "Réadaptation cognitive",
+            "Aménagements travail/études",
+            "Soutien psychologique"
+          ]
+        },
+        {
+          "effect": "Épilepsie",
+          "management": [
+            "Poursuite antiépileptiques si nécessaire",
+            "Surveillance EEG",
+            "Ajustements thérapeutiques"
+          ]
+        },
+        {
+          "effect": "Fatigue chronique",
+          "management": [
+            "Programme exercice adapté",
+            "Gestion du sommeil",
+            "Traitement dépression si présente",
+            "Réadaptation physique"
+          ]
+        },
+        {
+          "effect": "Troubles endocriniens",
+          "management": [
+            "Surveillance hormonale régulière",
+            "Hormonothérapie substitutive si nécessaire",
+            "Densitométrie osseuse"
+          ]
+        },
+        {
+          "effect": "Troubles psychiatriques",
+          "types": [
+            "Dépression",
+            "Anxiété",
+            "PTSD",
+            "Troubles adaptatifs"
+          ],
+          "management": [
+            "Suivi psychologique/psychiatrique",
+            "Psychothérapie",
+            "Pharmacothérapie si indiquée",
+            "Groupes de soutien"
+          ]
+        }
+      ],
+      "rehabilitation_services": [
+        "Physiothérapie",
+        "Ergothérapie",
+        "Orthophonie",
+        "Neuropsychologie",
+        "Assistance sociale",
+        "Conseils nutritionnels"
+      ]
+    }
+  },
+  "emergency_protocols": {
+    "status_epilepticus": {
+      "definition": "Crise >5 minutes ou crises répétées sans récupération",
+      "initial_management": [
+        "Sécuriser les voies aériennes",
+        "Oxygène, monitoring",
+        "Accès IV",
+        "Glucose si hypoglycémie"
+      ],
+      "pharmacologic_steps": [
+        {
+          "step": "0-5 minutes",
+          "medication": "Benzodiazépines",
+          "options": [
+            "Lorazépam 0.1 mg/kg IV (max 4 mg)",
+            "Diazépam 0.15 mg/kg IV (max 10 mg)",
+            "Midazolam 10 mg IM si pas d'accès IV"
+          ]
+        },
+        {
+          "step": "5-20 minutes",
+          "medication": "Antiépileptiques",
+          "options": [
+            "Fosphénytoïne 20 mg PE/kg IV",
+            "Valproate 40 mg/kg IV",
+            "Lévétiracétam 60 mg/kg IV"
+          ]
+        },
+        {
+          "step": ">20 minutes",
+          "action": "Status réfractaire",
+          "management": [
+            "Transfert soins intensifs",
+            "Anesthésie générale",
+            "Monitorage EEG continu"
+          ]
+        }
+      ]
+    },
+    "increased_intracranial_pressure": {
+      "signs_symptoms": [
+        "Céphalées sévères matinales",
+        "Vomissements en jet",
+        "Troubles conscience",
+        "Œdème papillaire",
+        "Triade de Cushing (bradycardie, HTA, respiration irrégulière)"
+      ],
+      "immediate_management": [
+        {
+          "intervention": "Position tête élevée 30°",
+          "rationale": "Facilite drainage veineux"
+        },
+        {
+          "intervention": "Osmothérapie",
+          "options": [
+            "Mannitol 20% 0.25-1 g/kg IV bolus",
+            "Sérum salé hypertonique 3% 2-5 mL/kg"
+          ],
+          "monitoring": "Osmolalité sérique <320 mOsm/kg"
+        },
+        {
+          "intervention": "Hyperventilation modérée",
+          "target": "PaCO2 30-35 mmHg",
+          "duration": "Mesure temporaire uniquement"
+        },
+        {
+          "intervention": "Corticostéroïdes",
+          "indication": "Œdème péritumoral",
+          "medication": "Dexaméthasone 10 mg IV puis 4 mg Q6H"
+        }
+      ],
+      "surgical_options": [
+        "Dérivation ventriculaire externe (DVE)",
+        "Craniectomie décompressive",
+        "Résection tumorale urgente"
+      ]
+    },
+    "acute_stroke_like_presentation": {
+      "differential": [
+        "Hémorragie intratumorale",
+        "Thrombose vasculaire",
+        "Crise épileptique focale (paralysie de Todd)",
+        "Œdème massif",
+        "Hydrocéphalie aiguë"
+      ],
+      "workup": [
+        "Scanner cérébral urgent",
+        "IRM + ARM/AVC si disponible",
+        "Bilan biologique complet"
+      ],
+      "management": "Selon étiologie identifiée"
+    }
+  },
+  "special_populations": {
+    "pediatric": {
+      "considerations": [
+        "Types tumoraux différents (médulloblastome, gliomes tronc)",
+        "Cerveau en développement (attention neurotoxicité)",
+        "Effets à long terme plus importants",
+        "Impact sur croissance et développement",
+        "Besoins scolaires et sociaux"
+      ],
+      "treatment_modifications": [
+        "Radiothérapie évitée <3 ans si possible",
+        "Doses RT réduites quand possible",
+        "Chimiothérapie préférée chez jeunes enfants",
+        "Protocoles adaptés à l'âge"
+      ],
+      "long_term_follow_up": [
+        "Surveillance croissance",
+        "Développement neuropsychologique",
+        "Surveillance endocrinienne",
+        "Support éducatif",
+        "Surveillance tumeurs secondaires"
+      ]
+    },
+    "elderly": {
+      "considerations": [
+        "Comorbidités multiples",
+        "Réserve fonctionnelle réduite",
+        "Fragilité accrue",
+        "Polypharmacie",
+        "Objectifs de traitement individualisés"
+      ],
+      "treatment_approach": [
+        "Évaluation gériatrique complète",
+        "Balance bénéfice/toxicité",
+        "Protocoles adaptés (hypofractionation RT)",
+        "Attention aux interactions médicamenteuses",
+        "Soins de support optimaux"
+      ]
+    },
+    "pregnant_patients": {
+      "imaging": [
+        "IRM sans gadolinium préférée",
+        "Éviter scanner si possible",
+        "Échographie si suspicion hydrocéphalie"
+      ],
+      "treatment": [
+        "Chirurgie possible tous trimestres",
+        "Radiothérapie contre-indiquée",
+        "Chimiothérapie évitée 1er trimestre",
+        "Certains agents possibles 2e/3e trimestre",
+        "Décision multidisciplinaire"
+      ],
+      "delivery_planning": [
+        "Timing selon type tumeur et terme",
+        "Mode accouchement selon localisation tumeur",
+        "Prévention HTIC pendant travail"
+      ]
+    }
+  }
+}
