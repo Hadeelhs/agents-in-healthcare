@@ -1,69 +1,58 @@
-import os
-from dotenv import load_dotenv
 from crewai import Agent
+from config import llm
+from tools.explainability_tool import generate_gradcam
 
-# Load environment variables FIRST, before any agent creation
-load_dotenv()
-
-# Verify GROQ_API_KEY exists
-if not os.getenv("OPENAI_API_KEY"):
-    raise ValueError("OPENAI_API_KEY not found in environment variables. Check your .env file.")
-
-from langchain_groq import ChatGroq
-
-# Initialize LLM with explicit Groq configuration
-llm = ChatGroq(
-    api_key=os.getenv("OPENAI_API_KEY"),
-    model="mixtral-8x7b-32768",
-    temperature=0.3
-)
+# -----------------------
+# AGENTS
+# -----------------------
 
 classifier_agent = Agent(
-    role='Radiologue IA Spécialisé',
-    goal='Classifier les images IRM du cerveau pour détecter les tumeurs',
-    backstory='Expert en imagerie cérébrale avec 20 ans d\'expérience',
-    llm=llm,
-    provider="custom",
-    allow_delegation=False,
-    verbose=True
+    role="Radiologue IA Spécialisé",
+    goal="Classifier les images IRM du cerveau pour détecter les tumeurs",
+    backstory="Expert en imagerie médicale",
+    llm=llm,      
+    verbose=True,
+    allow_delegation=False
 )
 
 explainability_agent = Agent(
-    role='Expert en Explicabilité IA',
-    goal='Expliquer les résultats de classification avec détails techniques',
-    backstory='Spécialiste en interprétabilité des modèles de deep learning',
+    role="Agent d'Explicabilité IA",
+    goal="Générer des cartes Grad-CAM pour expliquer visuellement les prédictions du modèle",
+    backstory="""Expert en interprétabilité des réseaux de neurones profonds.
+    Tu es spécialisé dans la génération de visualisations Grad-CAM qui montrent
+    quelles régions de l'image influencent le plus la décision du modèle.
+    
+    INSTRUCTION CRITIQUE: Tu dois TOUJOURS retourner le résultat COMPLET de l'outil
+    generate_gradcam, y compris le chemin de l'image générée. Ne reformule PAS le résultat.""",
+    tools=[generate_gradcam],
     llm=llm,
-    provider="custom",
-    allow_delegation=False,
-    verbose=True
+    verbose=True,
+    allow_delegation=False
 )
 
 clinical_analyst_agent = Agent(
-    role='Analyste Clinique',
-    goal='Analyser les résultats avec contexte médical',
-    backstory='Clinicien expérimenté en neuro-oncologie',
+    role="Analyste Clinique",
+    goal="Analyser les résultats avec contexte médical",
+    backstory="Clinicien expérimenté",
     llm=llm,
-    provider="custom",
-    allow_delegation=False,
-    verbose=True
+    verbose=True,
+    allow_delegation=False
 )
 
 recommendations_agent = Agent(
-    role='Agent de Recommandations',
-    goal='Fournir des recommandations cliniques basées sur l\'analyse',
-    backstory='Médecin spécialiste en protocoles de traitement',
+    role="Agent de Recommandations",
+    goal="Proposer des recommandations cliniques",
+    backstory="Médecin spécialiste",
     llm=llm,
-    provider="custom",
-    allow_delegation=False,
-    verbose=True
+    verbose=True,
+    allow_delegation=False
 )
 
 report_agent = Agent(
-    role='Rédacteur de Rapport Médical',
-    goal='Générer un rapport médical complet et structuré',
-    backstory='Expert en documentation médicale et rapports cliniques',
+    role="Rédacteur de Rapport Médical",
+    goal="Générer un rapport structuré",
+    backstory="Expert en rédaction médicale",
     llm=llm,
-    provider="custom",
-    allow_delegation=False,
-    verbose=True
+    verbose=True,
+    allow_delegation=False
 )

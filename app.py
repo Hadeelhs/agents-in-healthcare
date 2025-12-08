@@ -1,468 +1,485 @@
+# app.py - Système NeuroIA d'Analyse de Tumeurs Cérébrales (Version Améliorée)
 import os
-import sys
-from dotenv import load_dotenv
+import streamlit as st
+from datetime import datetime
+from PIL import Image
+import time
+import re
+from pathlib import Path
 
-# Load environment variables BEFORE importing crew modules
+# Charger les variables d'environnement
+from dotenv import load_dotenv
 load_dotenv()
 
-# app.py - Application Streamlit avec CrewAI
+# Désactiver les clouds
+os.environ["OPENAI_API_KEY"] = ""
+os.environ["GEMINI_API_KEY"] = ""
 
-import streamlit as st
-import time
-from PIL import Image
-import os
-from datetime import datetime
-
-# Import des agents et crew
+# Imports CrewAI
 from crew.agents import (
-    classifier_agent,
-    explainability_agent,
-    clinical_analyst_agent,
-    recommendations_agent,
-    report_agent
+    classifier_agent, explainability_agent,
+    clinical_analyst_agent, recommendations_agent, report_agent
 )
 from crew.tasks import (
-    create_classification_task,
-    create_explainability_task,
-    create_clinical_analysis_task,
-    create_recommendations_task,
-    create_report_task
+    create_classification_task, create_explainability_task,
+    create_clinical_analysis_task, create_recommendations_task, create_report_task
 )
-from crewai import Crew, Process
 
 # Configuration de la page
 st.set_page_config(
-    page_title="Analyse Tumeurs Cérébrales - Multi-Agents IA",
+    page_title="NeuroIA - Analyse Tumeurs Cérébrales",
     page_icon="🧠",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# CSS personnalisé
+# Style médical professionnel amélioré
 st.markdown("""
-    <style>
-    .main {
-        background-color: #f8f9fa;
+<style>
+    .main { 
+        background-color: #f8fbfd; 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    }
+    .header {
+        background: linear-gradient(135deg, #003366 0%, #0055A4 50%, #0077CC 100%);
+        color: white; 
+        padding: 2.5rem; 
+        border-radius: 16px; 
+        text-align: center;
+        margin-bottom: 2rem; 
+        box-shadow: 0 10px 30px rgba(0,51,102,0.3);
     }
     .agent-card {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        margin: 15px 0;
-        transition: all 0.3s ease;
+        background: white; 
+        padding: 1.8rem; 
+        border-radius: 12px; 
+        margin: 1rem 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+        border-left: 5px solid #e0e0e0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .agent-running {
-        border-left: 6px solid #1f77b4;
-        background: linear-gradient(to right, #e3f2fd 0%, white 100%);
-        transform: scale(1.02);
+        border-left-color: #0055A4; 
+        transform: translateX(5px);
+        box-shadow: 0 8px 24px rgba(0,85,164,0.2);
+        background: linear-gradient(to right, #ffffff 0%, #f0f7ff 100%);
     }
-    .agent-done {
-        border-left: 6px solid #4caf50;
-        background: linear-gradient(to right, #e8f5e9 0%, white 100%);
+    .agent-completed {
+        border-left-color: #2e7d32; 
+        background-color: #f9fcf9;
     }
     .agent-pending {
-        border-left: 6px solid #9e9e9e;
-        opacity: 0.7;
-    }
-    .metric-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 20px;
-        border-radius: 10px;
-        margin: 10px 0;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-    .stButton>button {
-        width: 100%;
-        border-radius: 8px;
-        height: 50px;
-        font-weight: 600;
+        opacity: 0.6;
     }
     .result-box {
-        background: #f8f9fa;
-        padding: 15px;
-        border-radius: 8px;
-        border-left: 4px solid #1f77b4;
-        margin: 10px 0;
+        background: linear-gradient(135deg, #e8f4fc 0%, #f0f9ff 100%); 
+        padding: 1.5rem; 
+        border-radius: 10px;
+        border-left: 5px solid #0055A4; 
+        margin-top: 1rem;
+        font-family: 'Courier New', monospace; 
+        white-space: pre-wrap;
+        line-height: 1.6;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
     }
-    </style>
+    .status-badge {
+        padding: 0.5rem 1.2rem; 
+        border-radius: 20px;
+        font-weight: 600; 
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        display: inline-block;
+    }
+    .running { 
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb); 
+        color: #0055A4;
+        animation: pulse 2s ease-in-out infinite;
+    }
+    .completed { 
+        background: linear-gradient(135deg, #e8f5e8, #c8e6c9); 
+        color: #2e7d32; 
+    }
+    .pending { 
+        background: #f5f5f5; 
+        color: #999; 
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+    .progress-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .disclaimer {
+        background: linear-gradient(135deg, #fff8e1 0%, #fff9e6 100%);
+        border: 2px solid #ffb74d;
+        padding: 1.5rem; 
+        border-radius: 12px; 
+        margin-top: 3rem;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 8px rgba(255,183,77,0.2);
+    }
+    .image-container {
+        background: white;
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 1rem;
+    }
+    .section-title {
+        color: #003366;
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #0055A4;
+    }
+</style>
 """, unsafe_allow_html=True)
 
-# Titre principal
+# En-tête
 st.markdown("""
-    <div style='text-align: center; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; margin-bottom: 20px;'>
-        <h1 style='color: white; margin: 0;'>🧠 Système Multi-Agents IA</h1>
-        <p style='color: white; margin: 5px 0;'>Analyse de Tumeurs Cérébrales</p>
-        <p style='color: #e3f2fd; font-size: 14px;'>Powered by CrewAI + LangChain + VGG19</p>
-    </div>
+<div class="header">
+    <h1 style="margin:0; font-size:3rem;">🧠 NeuroIA</h1>
+    <h2 style="margin:0.8rem 0; font-weight:300;">Système Multi-Agents d'Analyse de Tumeurs Cérébrales</h2>
+    <p style="margin:0; font-size:1.1rem; opacity:0.9;">Pipeline IA séquentielle • VGG19 • Grad-CAM • Raisonnement Clinique</p>
+</div>
 """, unsafe_allow_html=True)
 
-# Initialisation des states
-if 'crew_running' not in st.session_state:
-    st.session_state.crew_running = False
-if 'current_agent_index' not in st.session_state:
-    st.session_state.current_agent_index = -1
-if 'agents_results' not in st.session_state:
-    st.session_state.agents_results = {}
-if 'temp_image_path' not in st.session_state:
-    st.session_state.temp_image_path = None
-if 'final_report' not in st.session_state:
-    st.session_state.final_report = None
+# Initialisation de l'état de session
+def init_session_state():
+    defaults = {
+        'etape': 'upload',
+        'agent_courant': 0,
+        'resultats': {},
+        'rapport_final': None,
+        'image_path': None,
+        'gradcam_path': None,
+        'start_time': None
+    }
+    for key, value in defaults.items():
+        if key not in st.session_state:
+            st.session_state[key] = value
 
-# Définition des agents avec leurs métadonnées
-agents_metadata = [
+init_session_state()
+
+# Configuration des agents
+AGENTS = [
     {
-        'id': 'classifier',
-        'name': '🔬 Agent Classificateur',
-        'role': 'Radiologue IA Spécialisé',
-        'description': 'Analyse l\'IRM avec VGG19 pour détecter les tumeurs',
-        'icon': '🔬',
-        'agent': classifier_agent
+        "nom": "Agent de Classification d'Image",
+        "tache": "Détection de tumeur par VGG19",
+        "id": "classification",
+        "icon": "🔍",
+        "agent_obj": classifier_agent,
+        "task_creator": lambda: create_classification_task(st.session_state.image_path)
     },
     {
-        'id': 'explainability',
-        'name': '🔍 Agent Explicabilité',
-        'role': 'Expert en IA Explicable',
-        'description': 'Génère des visualisations Grad-CAM',
-        'icon': '🔍',
-        'agent': explainability_agent
+        "nom": "Agent d'Explicabilité",
+        "tache": "Génération de carte Grad-CAM",
+        "id": "explicabilite",
+        "icon": "🎨",
+        "agent_obj": explainability_agent,
+        "task_creator": lambda: create_explainability_task(st.session_state.image_path)
     },
     {
-        'id': 'clinical',
-        'name': '📚 Agent Analyse Clinique',
-        'role': 'Analyste Clinique',
-        'description': 'Recherche GraphRAG de connaissances médicales',
-        'icon': '📚',
-        'agent': clinical_analyst_agent
+        "nom": "Agent de Connaissance Clinique",
+        "tache": "Synthèse des données médicales",
+        "id": "clinique",
+        "icon": "📊",
+        "agent_obj": clinical_analyst_agent,
+        "task_creator": lambda: create_clinical_analysis_task(
+            st.session_state.resultats.get("classification", ""),
+            st.session_state.resultats.get("explicabilite", "")
+        )
     },
     {
-        'id': 'recommendations',
-        'name': '💊 Agent Recommandations',
-        'role': 'Médecin Conseil',
-        'description': 'Formule des recommandations thérapeutiques',
-        'icon': '💊',
-        'agent': recommendations_agent
+        "nom": "Agent de Recommandations",
+        "tache": "Proposition thérapeutique et suivi",
+        "id": "recommandations",
+        "icon": "💊",
+        "agent_obj": recommendations_agent,
+        "task_creator": lambda: create_recommendations_task(
+            st.session_state.resultats.get("clinique", "")
+        )
     },
     {
-        'id': 'report',
-        'name': '📄 Agent Rapport Médical',
-        'role': 'Rédacteur Médical',
-        'description': 'Génère le rapport complet structuré',
-        'icon': '📄',
-        'agent': report_agent
+        "nom": "Agent de Rédaction du Rapport",
+        "tache": "Génération du rapport médical complet",
+        "id": "rapport",
+        "icon": "📋",
+        "agent_obj": report_agent,
+        "task_creator": lambda: create_report_task(
+            classification_result=st.session_state.resultats.get("classification", ""),
+            explainability_result=st.session_state.resultats.get("explicabilite", ""),
+            clinical_result=st.session_state.resultats.get("clinique", ""),
+            recommendations_result=st.session_state.resultats.get("recommandations", "")
+        )
     }
 ]
 
-# Sidebar
-with st.sidebar:
-    st.header("ℹ️ Informations")
-    
-    st.markdown("""
-    ### 🎯 Architecture Multi-Agents
-    
-    Ce système utilise **CrewAI** pour orchestrer 5 agents IA spécialisés qui travaillent ensemble:
-    """)
-    
-    for idx, agent in enumerate(agents_metadata, 1):
-        status_icon = "✅" if agent['id'] in st.session_state.agents_results else "⏳"
-        if st.session_state.crew_running and st.session_state.current_agent_index == idx - 1:
-            status_icon = "🔄"
-        
-        st.markdown(f"""
-        **{idx}. {status_icon} {agent['name']}**  
-        *{agent['role']}*
-        """)
-    
-    st.divider()
-    
-    st.markdown("""
-    ### 🛠️ Technologies
-    - **CrewAI**: Orchestration des agents
-    - **LangChain**: Framework LLM
-    - **VGG19**: Classification CNN
-    - **GraphRAG**: Base de connaissances
-    - **Grad-CAM**: Explicabilité
-    
-    ### 📊 Progression
-    """)
-    
-    if st.session_state.crew_running or st.session_state.agents_results:
-        progress = len(st.session_state.agents_results) / len(agents_metadata)
-        st.progress(progress, text=f"{len(st.session_state.agents_results)}/{len(agents_metadata)} agents complétés")
+def clean_result_text(result_str, agent_id):
+    """Nettoie et formate le résultat de l'agent"""
+    if agent_id == "classification":
+        keywords = ["Diagnostic", "Confiance", "Type"]
+    elif agent_id == "explicabilite":
+        keywords = ["Localisation", "Activation", "temp/gradcam"]
+    elif agent_id == "clinique":
+        keywords = ["Type", "Grade", "Pronostic", "Caractéristiques"]
+    elif agent_id == "recommandations":
+        keywords = ["Urgence", "Traitement", "Suivi", "Prochaine"]
     else:
-        st.info("En attente de l'image IRM...")
+        return result_str
     
-    st.divider()
-    
-    if st.session_state.crew_running:
-        st.warning("🔄 Analyse en cours...")
-        st.caption("Les agents travaillent séquentiellement")
-    elif st.session_state.agents_results:
-        st.success("✅ Analyse terminée!")
-        if st.button("🔄 Nouvelle Analyse"):
-            st.session_state.crew_running = False
-            st.session_state.current_agent_index = -1
-            st.session_state.agents_results = {}
-            st.session_state.final_report = None
-            st.session_state.temp_image_path = None
-            st.rerun()
+    lines = [l for l in result_str.split("\n") if any(k in l for k in keywords)]
+    return "\n".join(lines) if lines else result_str
 
-# Layout principal
+def execute_agent(agent_config):
+    """Exécute un agent et retourne le résultat"""
+    try:
+        task = agent_config['task_creator']()
+        result = agent_config['agent_obj'].execute_task(task=task)
+        result_str = str(result)
+        
+        print(f"\n{'='*60}")
+        print(f"AGENT: {agent_config['nom']}")
+        print(f"RÉSULTAT BRUT:\n{result_str}")
+        print(f"{'='*60}\n")
+        
+        # Nettoyage du résultat
+        clean_text = clean_result_text(result_str, agent_config['id'])
+        
+        # ✅ CORRECTION: Récupération du chemin Grad-CAM améliorée
+        if agent_config['id'] == "explicabilite":
+            # Chercher le chemin dans plusieurs formats possibles
+            patterns = [
+                r"Chemin_Image:\s*(temp/gradcam_[^\s\n]+\.jpg)",  # Format standardisé
+                r"Image Grad-CAM:\s*(temp/gradcam_[^\s\n]+\.jpg)",  # Format ancien
+                r"(temp/gradcam_[^\s\n]+\.jpg)",  # N'importe où dans le texte
+            ]
+            
+            gradcam_path = None
+            for pattern in patterns:
+                match = re.search(pattern, result_str)
+                if match:
+                    gradcam_path = match.group(1)
+                    break
+            
+            if gradcam_path:
+                print(f"✅ Grad-CAM trouvé: {gradcam_path}")
+                if os.path.exists(gradcam_path):
+                    st.session_state.gradcam_path = gradcam_path
+                    print(f"✅ Fichier Grad-CAM vérifié et existant")
+                else:
+                    print(f"❌ ERREUR: Fichier Grad-CAM introuvable: {gradcam_path}")
+            else:
+                print(f"⚠️ ATTENTION: Aucun chemin Grad-CAM trouvé dans:\n{result_str}")
+        
+        return clean_text, None
+    except Exception as e:
+        import traceback
+        error_detail = f"{str(e)}\n{traceback.format_exc()}"
+        return None, error_detail
+# === INTERFACE PRINCIPALE ===
 col1, col2 = st.columns([1, 2.5])
 
 with col1:
-    st.markdown("### 📤 Upload IRM Cérébrale")
+    st.markdown('<p class="section-title">📤 Téléversement de l\'IRM</p>', unsafe_allow_html=True)
     
-    uploaded_file = st.file_uploader(
-        "Sélectionnez une image IRM",
+    fichier = st.file_uploader(
+        "Sélectionner une IRM cérébrale (PNG/JPG/JPEG)",
         type=['png', 'jpg', 'jpeg'],
-        help="Formats acceptés: PNG, JPG, JPEG",
-        disabled=st.session_state.crew_running
+        disabled=st.session_state.etape == "en_cours",
+        help="Formats acceptés: PNG, JPG, JPEG"
     )
-    
-    if uploaded_file:
-        image = Image.open(uploaded_file)
-        st.image(image, caption="IRM uploadée", use_column_width=True)
+
+    if fichier:
+        # Création du dossier temporaire
+        os.makedirs("temp", exist_ok=True)
+        chemin = f"temp/{fichier.name}"
         
-        # Sauvegarder l'image temporairement
-        if not os.path.exists("temp"):
-            os.makedirs("temp")
-        
-        temp_path = f"temp/{uploaded_file.name}"
-        image.save(temp_path)
-        st.session_state.temp_image_path = temp_path
-        
-        st.info(f"📊 **Dimensions:** {image.size[0]}x{image.size[1]} px")
-        
-        if not st.session_state.crew_running and not st.session_state.agents_results:
-            if st.button("🚀 Lancer l'Analyse Multi-Agents", type="primary"):
-                st.session_state.crew_running = True
-                st.session_state.current_agent_index = 0
-                st.rerun()
-    else:
-        st.info("👆 Uploadez une image IRM pour commencer")
-        st.markdown("""
-        **Instructions:**
-        1. Cliquez sur "Browse files"
-        2. Sélectionnez une IRM cérébrale
-        3. Lancez l'analyse multi-agents
-        4. Observez chaque agent en action
-        """)
+        # Vérification si nouvelle image
+        if st.session_state.image_path != chemin:
+            Image.open(fichier).save(chemin)
+            st.session_state.image_path = chemin
+            # Reset complet
+            st.session_state.etape = "upload"
+            st.session_state.agent_courant = 0
+            st.session_state.resultats = {}
+            st.session_state.rapport_final = None
+            st.session_state.gradcam_path = None
+
+        # Affichage de l'image
+        st.markdown('<div class="image-container">', unsafe_allow_html=True)
+        st.image(st.session_state.image_path, caption="IRM Cérébrale Chargée", use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+        # Affichage Grad-CAM si disponible
+        if st.session_state.gradcam_path and os.path.exists(st.session_state.gradcam_path):
+            st.markdown("---")
+            st.markdown('<p class="section-title">🎨 Carte d\'Activation Grad-CAM</p>', unsafe_allow_html=True)
+            st.markdown('<div class="image-container">', unsafe_allow_html=True)
+            st.image(
+                st.session_state.gradcam_path,
+                caption="Zones rouges = forte activation du modèle (régions suspectes)",
+                use_container_width=True
+            )
+            st.markdown('</div>', unsafe_allow_html=True)
+            
+            with open(st.session_state.gradcam_path, "rb") as f:
+                st.download_button(
+                    "📥 Télécharger Grad-CAM",
+                    f,
+                    file_name=f"gradcam_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg",
+                    mime="image/jpeg",
+                    use_container_width=True
+                )
+
+        # Bouton de lancement
+        if st.session_state.etape == "upload":
+            st.markdown("---")
+            if not os.path.exists("models/best_modelVGG19.keras"):
+                st.error("⚠️ Modèle VGG19 manquant dans /models/")
+            else:
+                if st.button("🚀 Lancer l'Analyse Multi-Agents", type="primary", use_container_width=True):
+                    st.session_state.etape = "en_cours"
+                    st.session_state.start_time = time.time()
+                    st.rerun()
 
 with col2:
-    st.markdown("### 🤖 Exécution des Agents CrewAI")
-    
-    if st.session_state.crew_running and st.session_state.temp_image_path:
-        
-        # Créer les tâches
-        tasks = [
-            create_classification_task(st.session_state.temp_image_path),
-            create_explainability_task(st.session_state.temp_image_path),
-            create_clinical_analysis_task(),
-            create_recommendations_task(),
-            create_report_task()
-        ]
-        
-        # Afficher tous les agents
-        for idx, agent_meta in enumerate(agents_metadata):
-            agent_id = agent_meta['id']
-            
-            # Déterminer le statut de l'agent
-            is_current = (idx == st.session_state.current_agent_index)
-            is_done = agent_id in st.session_state.agents_results
-            is_pending = idx > st.session_state.current_agent_index
-            
-            # CSS class selon le statut
-            if is_current:
-                card_class = "agent-running"
-                status_emoji = "🔄"
-                status_text = "EN COURS D'EXÉCUTION"
-            elif is_done:
-                card_class = "agent-done"
-                status_emoji = "✅"
-                status_text = "TERMINÉ"
-            else:
-                card_class = "agent-pending"
-                status_emoji = "⏳"
-                status_text = "EN ATTENTE"
-            
-            # Créer le container de l'agent
-            with st.container():
-                st.markdown(f"""
-                    <div class="agent-card {card_class}">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <h3 style="margin: 0;">{agent_meta['icon']} {agent_meta['name']}</h3>
-                                <p style="color: #666; margin: 5px 0;"><strong>{agent_meta['role']}</strong></p>
-                                <p style="color: #888; margin: 0;">{agent_meta['description']}</p>
-                            </div>
-                            <div style="font-size: 32px;">{status_emoji}</div>
-                        </div>
-                    </div>
-                """, unsafe_allow_html=True)
-                
-                # Si l'agent est en cours d'exécution
-                if is_current:
-                    with st.spinner(f"{agent_meta['icon']} {status_text}..."):
-                        progress_container = st.container()
-                        with progress_container:
-                            progress_bar = st.progress(0)
-                            status_text_elem = st.empty()
-                            
-                            # Simuler le travail de l'agent
-                            for i in range(100):
-                                time.sleep(0.03)  # Ajuster selon besoin
-                                progress_bar.progress(i + 1)
-                                status_text_elem.caption(f"⚙️ Traitement: {i+1}%")
-                        
-                        # Simuler l'exécution de la tâche CrewAI
-                        # Dans une vraie implémentation, vous appelleriez:
-                        # result = tasks[idx].execute()
-                        
-                        # Simulation de résultats
-                        if agent_id == 'classifier':
-                            result = {
-                                'type': 'classification',
-                                'prediction': 'Tumeur détectée',
-                                'has_tumor': True,
-                                'confidence': 94.3,
-                                'tumor_prob': 94.3,
-                                'no_tumor_prob': 5.7
-                            }
-                        elif agent_id == 'explainability':
-                            result = {
-                                'type': 'explainability',
-                                'technique': 'Grad-CAM',
-                                'regions': ['Zone frontale gauche', 'Région périventriculaire'],
-                                'max_activation': 0.923
-                            }
-                        elif agent_id == 'clinical':
-                            result = {
-                                'type': 'clinical',
-                                'studies_found': 5,
-                                'tumor_types': ['Gliome', 'Méningiome', 'Astrocytome'],
-                                'key_findings': [
-                                    'Protocoles de diagnostic identifiés',
-                                    'Options thérapeutiques documentées',
-                                    'Facteurs pronostiques connus'
-                                ]
-                            }
-                        elif agent_id == 'recommendations':
-                            result = {
-                                'type': 'recommendations',
-                                'urgency': 'Élevée',
-                                'treatment': 'Résection chirurgicale + Radiothérapie + Chimiothérapie',
-                                'next_steps': [
-                                    'IRM de contrôle avec gadolinium',
-                                    'Consultation neurochirurgien urgent',
-                                    'Biopsie stéréotaxique si nécessaire',
-                                    'Tests neurologiques complets'
-                                ]
-                            }
-                        elif agent_id == 'report':
-                            result = {
-                                'type': 'report',
-                                'generated': True,
-                                'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                                'sections': [
-                                    'Résumé exécutif',
-                                    'Données patient et imagerie',
-                                    'Analyse IA et classification',
-                                    'Explicabilité (Grad-CAM)',
-                                    'Contexte clinique',
-                                    'Recommandations thérapeutiques',
-                                    'Références médicales'
-                                ]
-                            }
-                        
-                        st.session_state.agents_results[agent_id] = result
-                        st.session_state.current_agent_index += 1
-                        
-                        if st.session_state.current_agent_index >= len(agents_metadata):
-                            st.session_state.crew_running = False
-                        
-                        time.sleep(0.5)
-                        st.rerun()
-                
-                # Si l'agent est terminé, afficher les résultats
-                elif is_done:
-                    result = st.session_state.agents_results[agent_id]
-                    
-                    with st.expander("📊 Voir les résultats détaillés", expanded=False):
-                        if result['type'] == 'classification':
-                            col_a, col_b, col_c = st.columns(3)
-                            with col_a:
-                                st.metric("Diagnostic", result['prediction'])
-                            with col_b:
-                                st.metric("Confiance", f"{result['confidence']:.1f}%")
-                            with col_c:
-                                st.metric("Statut", "🔴 Tumeur" if result['has_tumor'] else "🟢 Sain")
-                            
-                            st.markdown("**Probabilités:**")
-                            st.progress(result['tumor_prob']/100, text=f"Tumeur: {result['tumor_prob']:.1f}%")
-                            st.progress(result['no_tumor_prob']/100, text=f"Pas de tumeur: {result['no_tumor_prob']:.1f}%")
-                        
-                        elif result['type'] == 'explainability':
-                            st.success(f"✅ Technique: **{result['technique']}**")
-                            st.markdown("**Régions d'intérêt:**")
-                            for region in result['regions']:
-                                st.write(f"• {region}")
-                            st.metric("Activation maximale", f"{result['max_activation']:.3f}")
-                        
-                        elif result['type'] == 'clinical':
-                            st.info(f"📚 **{result['studies_found']}** études trouvées")
-                            st.markdown("**Types de tumeurs possibles:**")
-                            for tumor_type in result['tumor_types']:
-                                st.write(f"• {tumor_type}")
-                            st.markdown("**Conclusions clés:**")
-                            for finding in result['key_findings']:
-                                st.write(f"✓ {finding}")
-                        
-                        elif result['type'] == 'recommendations':
-                            st.warning(f"⚠️ **Urgence:** {result['urgency']}")
-                            st.markdown(f"**Traitement recommandé:**")
-                            st.info(result['treatment'])
-                            st.markdown("**Prochaines étapes:**")
-                            for step in result['next_steps']:
-                                st.write(f"→ {step}")
-                        
-                        elif result['type'] == 'report':
-                            st.success("✅ Rapport complet généré")
-                            st.write(f"**Date:** {result['timestamp']}")
-                            st.markdown("**Sections incluses:**")
-                            for section in result['sections']:
-                                st.write(f"📄 {section}")
-        
-        # Message final quand tous les agents sont terminés
-        if len(st.session_state.agents_results) == len(agents_metadata):
-            st.balloons()
-            st.success("🎉 **Analyse multi-agents terminée avec succès!**")
-            
-            # Bouton de téléchargement du rapport
-            col_download, col_reset = st.columns(2)
-            with col_download:
-                st.download_button(
-                    label="📥 Télécharger le Rapport Médical (PDF)",
-                    data="Rapport médical complet généré par le système multi-agents...",
-                    file_name=f"rapport_medical_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
-                    mime="application/pdf",
-                    type="primary"
-                )
-    
-    elif not uploaded_file:
-        st.info("👈 Uploadez une image IRM dans la colonne de gauche pour commencer")
-    
-    elif not st.session_state.crew_running and not st.session_state.agents_results:
-        st.info("👆 Cliquez sur 'Lancer l'Analyse' pour démarrer le système multi-agents")
+    st.markdown('<p class="section-title">⚙️ Progression de l\'Analyse</p>', unsafe_allow_html=True)
 
-# Footer
-st.divider()
-st.markdown("""
-<div style='text-align: center; color: #666; padding: 20px;'>
-    <p><strong>Système Multi-Agents pour l'Analyse de Tumeurs Cérébrales</strong></p>
-    <p>Développé avec CrewAI, LangChain, TensorFlow et Streamlit</p>
-    <p style='font-size: 12px;'>⚠️ Cet outil est à usage de recherche uniquement. 
-    Consultez toujours un professionnel de santé qualifié.</p>
-</div>
-""", unsafe_allow_html=True)
+    if st.session_state.etape == "en_cours":
+        # Barre de progression
+        progress = st.session_state.agent_courant / len(AGENTS)
+        st.markdown('<div class="progress-container">', unsafe_allow_html=True)
+        st.progress(progress)
+        
+        col_prog1, col_prog2 = st.columns(2)
+        with col_prog1:
+            st.metric("Étape", f"{st.session_state.agent_courant + 1} / {len(AGENTS)}")
+        with col_prog2:
+            if st.session_state.start_time:
+                elapsed = int(time.time() - st.session_state.start_time)
+                st.metric("Temps écoulé", f"{elapsed}s")
+        st.markdown('</div>', unsafe_allow_html=True)
+
+        current_idx = st.session_state.agent_courant
+
+        # Affichage de tous les agents
+        for i, agent in enumerate(AGENTS):
+            # Détermination du statut
+            if i < current_idx:
+                statut = "completed"
+                badge_text = "✓ TERMINÉ"
+                badge_class = "completed"
+            elif i == current_idx:
+                statut = "running"
+                badge_text = "⚡ EN COURS"
+                badge_class = "running"
+            else:
+                statut = "pending"
+                badge_text = "⏳ EN ATTENTE"
+                badge_class = "pending"
+
+            # Carte de l'agent
+            st.markdown(f"""
+            <div class="agent-card agent-{statut}">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="margin:0; color:#003366;">
+                            {agent['icon']} {agent['nom']}
+                        </h4>
+                        <p style="margin:5px 0; color:#666; font-size:0.9rem;">{agent['tache']}</p>
+                    </div>
+                    <span class="status-badge {badge_class}">
+                        {badge_text}
+                    </span>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            # Affichage du résultat si l'agent a terminé
+            if i < current_idx and agent['id'] in st.session_state.resultats:
+                res = st.session_state.resultats[agent['id']]
+                st.markdown(
+                    f"<div class='result-box'><strong>📄 Résultat :</strong><br><br>{res}</div>",
+                    unsafe_allow_html=True
+                )
+
+            # Exécution de l'agent courant
+            if i == current_idx:
+                with st.spinner(f"⚙️ {agent['nom']} en cours d'exécution..."):
+                    result_text, error = execute_agent(agent)
+                    
+                    if error:
+                        st.error(f"❌ Erreur avec {agent['nom']}: {error}")
+                        if st.button("🔄 Réinitialiser", key=f"reset_{i}"):
+                            st.session_state.etape = "upload"
+                            st.session_state.agent_courant = 0
+                            st.rerun()
+                        st.stop()
+                    else:
+                        # Sauvegarde du résultat
+                        st.session_state.resultats[agent['id']] = result_text
+                        
+                        # Si c'est le dernier agent, on sauvegarde le rapport final
+                        if i == len(AGENTS) - 1:
+                            st.session_state.rapport_final = result_text
+                            st.session_state.etape = "termine"
+                        
+                        # Passage à l'agent suivant
+                        st.session_state.agent_courant += 1
+                        time.sleep(0.5)  # Petite pause pour l'effet visuel
+                        st.rerun()
+
+    elif st.session_state.etape == "termine":
+        st.success("✅ Analyse terminée avec succès!")
+        st.balloons()
+        
+        # Temps total
+        if st.session_state.start_time:
+            total_time = int(time.time() - st.session_state.start_time)
+            st.info(f"⏱️ Temps total d'analyse: {total_time} secondes")
+
+        # Affichage des résultats par agent
+        st.markdown("---")
+        st.markdown('<p class="section-title">📊 Résultats Détaillés par Agent</p>', unsafe_allow_html=True)
+        
+        for agent in AGENTS:
+            if agent['id'] in st.session_state.resultats:
+                with st.expander(f"{agent['icon']} {agent['nom']}", expanded=False):
+                    st.markdown(
+                        f"<div class='result-box'>{st.session_state.resultats[agent['id']]}</div>",
+                        unsafe_allow_html=True
+                    )
+
+        # Rapport final
+        st.markdown("---")
+        st.markdown('<p class="section-title">📋 Rapport Médical Complet</p>', unsafe_allow_html=True)
+        st.markdown(
+            f"<div class='result-box' style='font-size:1.05rem;'>{st.session_state.rapport_final}</div>",
+            unsafe_allow_html=True
+        )
+
+        # Boutons d'action
+        col_btn1, col_btn2 = st.columns(2)
+        with col_btn1:
+            st.download_button(
+                label="📥 Télécharger le Rapport Complet",
+                data=st.session_state.rapport_final,
+                file_name=f"rapport_neuroia_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
+                mime="text/plain",
+                type="primary",
+                use_container_width=True
+            )
+        with col_btn2:
+            if st.button("🔄 Nouvelle Analyse", use_container_width=True):
+                st.session_state.clear()
+                st.rerun()
+
+    else:
+        st.info("👈 Téléversez une IRM cérébrale dans la colonne de gauche pour commencer l'analyse.")

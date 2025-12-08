@@ -1,59 +1,56 @@
+# tools/classifier_tool.py
 from crewai.tools import tool
 import tensorflow as tf
-from tensorflow import keras
 import numpy as np
 from PIL import Image
-import cv2
+import os
 
-class VGG19Classifier:
-    def __init__(self, model_path):
-        self.model = keras.models.load_model(model_path)
-        
-    def preprocess_image(self, image_path):
-        img = Image.open(image_path)
-        img = img.resize((224, 224))
-        img_array = np.array(img)
-        
-        if img_array.ndim == 2:
-            img_array = np.stack([img_array] * 3, axis=-1)
-        
-        img_array = img_array / 255.0
-        img_array = np.expand_dims(img_array, axis=0)
-        
-        return img_array
-    
-    def predict(self, image_path):
-        img_array = self.preprocess_image(image_path)
-        predictions = self.model.predict(img_array)
-        
-        has_tumor = predictions[0][0] > 0.5
-        confidence = predictions[0][0] * 100 if has_tumor else (1 - predictions[0][0]) * 100
-        
-        return {
-            'has_tumor': bool(has_tumor),
-            'prediction': 'Tumeur détectée' if has_tumor else 'Pas de tumeur',
-            'confidence': float(confidence),
-            'tumor_probability': float(predictions[0][0] * 100),
-            'no_tumor_probability': float((1 - predictions[0][0]) * 100)
-        }
+MODEL_PATH = "models/best_modelVGG19.keras"
+classifier = None
 
-# Instance globale du classificateur
-classifier = VGG19Classifier("models/best_modelVGG19.keras")
+if os.path.exists(MODEL_PATH):
+    try:
+        print(f"[INFO] Chargement du modèle VGG19 depuis {MODEL_PATH}...")
+        classifier = tf.keras.models.load_model(MODEL_PATH)
+        print("Modèle chargé avec succès")
+    except Exception as e:
+        print(f"Erreur chargement modèle : {e}")
+else:
+    print(f"MODÈLE MANQUANT : {MODEL_PATH}")
+
+def preprocess_image(image_path: str):
+    img = Image.open(image_path).convert("RGB")
+    img = img.resize((224, 224))
+    arr = np.array(img) / 255.0
+    return np.expand_dims(arr, axis=0)
 
 @tool("classify_brain_mri")
 def classify_brain_mri(image_path: str) -> str:
     """
-    Classify a brain MRI image to detect presence of tumor.
-    Returns classification result with confidence score.
-    
+    Classifie une image IRM cérébrale pour détecter la présence d'une tumeur à l'aide d'un modèle VGG19 entraîné.
+
     Args:
-        image_path: Path to the brain MRI image
+        image_path (str): Chemin vers l'image IRM (PNG, JPG ou JPEG)
+
+    Returns:
+        str: Résultat formaté avec diagnostic, confiance et probabilité de tumeur
     """
-    result = classifier.predict(image_path)
-    return f"""Classification Result:
-- Status: {result['prediction']}
-- Has Tumor: {result['has_tumor']}
-- Confidence: {result['confidence']:.2f}%
-- Tumor Probability: {result['tumor_probability']:.2f}%
-- No Tumor Probability: {result['no_tumor_probability']:.2f}%
-"""
+    if not os.path.exists(image_path):
+        return f"ERREUR: Image introuvable → {image_path}"
+
+    if classifier is None:
+        return ("ERREUR: Modèle VGG19 non chargé. Placez 'best_modelVGG19.keras' dans le dossier 'models/'")
+
+    try:
+        img_array = preprocess_image(image_path)
+        pred = float(classifier.predict(img_array, verbose=0)[0][0])
+        has_tumor = pred > 0.5
+        status = "Tumeur détectée" if has_tumor else "Aucune tumeur détectée"
+        confidence = pred * 100 if has_tumor else (1 - pred) * 100
+
+        return f"""Diagnostic: {status}
+Confiance: {confidence:.1f}%
+Probabilité tumeur: {pred * 100:.1f}%"""
+
+    except Exception as e:
+        return f"ERREUR prédiction: {str(e)}"

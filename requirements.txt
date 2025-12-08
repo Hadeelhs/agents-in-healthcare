@@ -1,10 +1,11 @@
 # Core agents and workflow
 crewai
+langchain_ollama
 
 # Langchain + tools
 langchain
 langchain-community
-langchain-groq  
+
 
 # ML / Deep Learning
 tensorflow

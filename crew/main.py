@@ -1,5 +1,5 @@
 from crewai import Crew, Process
-from tasks import (
+from crew.tasks import (
     create_classification_task,
     create_explainability_task,
     create_clinical_analysis_task,
@@ -7,7 +7,7 @@ from tasks import (
     create_report_task
 )
 
-from agents import (
+from crew.agents import (
     classifier_agent,
     explainability_agent,
     clinical_analyst_agent,
